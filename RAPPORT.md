@@ -118,8 +118,9 @@ Avant les corrections faites avec le dev, l'exactitude n'était que de 70,4 %. L
 
 ### 5.4 Représentations et modèles
 - **TF-IDF** (`ColumnTransformer`) :
-  - titre + métiers : mots de 1 à 2 grammes, plus caractères de 2 à 5 (40 000 dimensions, robuste aux fautes et au franglais) ;
-  - corps (mots-clés + 3 000 premiers caractères de la description) : mots de 1 à 2 grammes (50 000 dimensions).
+  - titre + métiers : mots de 1 à 2 grammes (15 696 variables), plus morceaux de 2 à 5 caractères (12 912 variables, plafond fixé à 40 000), robustes aux fautes et au franglais ;
+  - corps (mots-clés + 3 000 premiers caractères de la description) : mots de 1 à 2 grammes (50 000 variables, le plafond fixé) ;
+  - au total, environ 78 600 variables par offre.
 - **Modèles** :
   - Naive Bayes complément (α = 0,1) ;
   - régression logistique (C = 3) ;
@@ -151,7 +152,7 @@ Graphique : `results/comparaison_modeles.png`. Matrices de confusion : `results/
 ### 6.2 Lecture des résultats
 - **Le modèle retenu est le SVM linéaire final** : F1 macro 0,811 et exactitude 81,7 % sur un test jamais vu. Il est meilleur que les règles qui ont produit ses labels (0,768) : en apprenant du vocabulaire de la description, il généralise mieux que des expressions régulières sur le titre.
 - **Choix sur le dev, pas sur le test.** Sur le gold test, Naive Bayes (entraîné sur les seuls labels faibles) obtient 0,812, à égalité avec le SVM final. Mais le choix a été fait sur le gold dev, où le SVM était nettement devant (0,852 contre 0,823). Choisir après coup le meilleur sur le test serait une fuite. L'écart de 0,001 est de toute façon bien inférieur à la marge d'erreur (± 0,05).
-- **Les modèles linéaires dominent.** Avec environ 3 400 textes et 130 000 variables creuses, NB, LogReg et SVM sont rapides et performants. Random Forest et XGBoost s'adaptent mal à ce type de données (beaucoup de dimensions, peu d'exemples) et sur-apprennent le bruit des labels faibles.
+- **Les modèles linéaires dominent.** Avec environ 3 400 textes et 79 000 variables creuses, NB, LogReg et SVM sont rapides et performants. Random Forest et XGBoost s'adaptent mal à ce type de données (beaucoup de dimensions, peu d'exemples) et sur-apprennent le bruit des labels faibles.
 - **CamemBERT ne dépasse pas le SVM**, pour quatre raisons :
   1. il est entraîné sur des labels faibles bruités : il apprend à imiter les règles, et ses erreurs avec ;
   2. le jeu est petit pour un fine-tuning complet ;

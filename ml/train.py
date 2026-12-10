@@ -76,7 +76,7 @@ def candidate_models(quick: bool) -> dict:
         from xgboost import XGBClassifier
         models["Random Forest"] = RandomForestClassifier(
             n_estimators=500, class_weight="balanced_subsample", n_jobs=-1, random_state=SEED)
-        # XGBoost sur 130 000 colonnes creuses prend ~10 min : on garde les
+        # XGBoost sur ~79 000 colonnes creuses prend ~10 min : on garde les
         # 5 000 colonnes les plus liées au domaine (test du chi²) avant les arbres.
         models["XGBoost"] = Pipeline([
             ("select", SelectKBest(chi2, k=5000)),
