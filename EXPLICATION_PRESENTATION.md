@@ -191,13 +191,25 @@ Ne détaillez pas ici le rôle de chaque jeu : la diapo 7 le montre visuellement
 ## Diapo 6 — « Du texte aux modèles »
 
 **Ce qu'on voit**
-- À gauche, la **représentation TF-IDF** en trois blocs :
-  - les mots du titre, seuls ou par paires ;
-  - des morceaux de 2 à 5 lettres du titre ;
-  - les mots de la description, seuls ou par paires.
-  - Résultat : **≈ 79 000 variables par offre** (après correction).
-- À droite, les **6 modèles comparés**. Le SVM linéaire, en rouge, est celui qu'on a retenu.
-- En bas, les **3 règles du protocole** d'évaluation.
+
+La diapo se lit en 3 temps : **1** à gauche, **2** à droite, puis le protocole en bas.
+
+- **1. Transformer le texte en nombres (TF-IDF)**, avec un **exemple concret** : l'offre « Développeur Full Stack ».
+
+  | Ce qu'on garde | Exemple | Pourquoi |
+  |---|---|---|
+  | Mots du titre | « developpeur », « full stack » | les paires de mots ont un sens (« full stack ») |
+  | Morceaux de lettres du titre | « dev », « velo »… | « devloppeur » (faute) ou « developer » (anglais) restent proches |
+  | Mots de la description | « react », « node js », « api »… | les compétences demandées précisent le métier |
+
+  Le résultat, dans le bandeau rouge : **≈ 79 000 nombres par offre**. Chaque mot reçoit un poids, fort s'il est **fréquent dans l'offre et rare ailleurs**.
+
+  Les accents disparaissent dans les exemples (« developpeur ») car le texte est normalisé avant le calcul : minuscules, sans accents.
+- **2. Comparer 6 modèles** : chacun reçoit ces nombres et prédit **1 domaine sur 15**. Le SVM linéaire, en rouge, est celui qu'on a retenu. **CamemBERT** est à part : il lit directement le texte, sans TF-IDF.
+- **En bas, évaluer sans tricher**, en mots simples :
+  - une offre republiée reste d'un seul côté du découpage entraînement / validation ;
+  - le gold test ne sert jamais à apprendre ;
+  - F1 macro : chaque domaine compte autant.
 
 **À comprendre**
 - **TF-IDF** : chaque offre devient un vecteur de nombres. Un mot pèse lourd s'il est **fréquent dans l'offre** (TF) mais **rare dans l'ensemble** (IDF).
@@ -223,7 +235,7 @@ Ne détaillez pas ici le rôle de chaque jeu : la diapo 7 le montre visuellement
   - **F1 macro** : la moyenne des F1 de chaque domaine, chacun avec le même poids. Il y a 897 offres en Industrie et 32 en « Autres » : un modèle qui ignorerait les petits domaines aurait une bonne précision globale mais un mauvais F1 macro.
 
 **À dire (≈ 1 min)**
-> « Pour qu'un modèle lise du texte, on le transforme en vecteurs avec TF-IDF : un mot pèse lourd s'il est fréquent dans l'offre mais rare dans l'ensemble. Nous utilisons trois représentations : les mots du titre, des morceaux de 2 à 5 lettres du titre pour résister aux fautes et au franglais, et les mots de la description. Cela fait environ 79 000 variables par offre. Nous comparons cinq modèles classiques et CamemBERT, un modèle de langue français. Notre protocole évite les fuites de données : les annonces republiées restent du même côté du découpage, les offres de test ne servent jamais à l'entraînement, et la métrique est le F1 macro, car les domaines sont très déséquilibrés. »
+> « Un modèle ne lit pas du texte, il lit des nombres. Première étape : on transforme chaque offre en nombres avec TF-IDF. Prenons l'offre "Développeur Full Stack". On garde les mots du titre, seuls ou par paires comme "full stack" ; des morceaux de lettres comme "dev" ou "velo", pour qu'une faute de frappe ou le mot anglais "developer" restent proches ; et les mots de la description, comme "react" ou "api". Chaque mot reçoit un poids, fort s'il est fréquent dans l'offre et rare ailleurs. Au total, environ 79 000 nombres par offre. Deuxième étape : ces nombres sont donnés à 6 modèles, qui prédisent un des 15 domaines ; CamemBERT, lui, lit directement le texte. Enfin, pour évaluer sans tricher : une annonce republiée n'est jamais coupée en deux, le gold test ne sert jamais à apprendre, et on utilise le F1 macro, où chaque domaine compte autant. »
 
 **Questions possibles**
 - *C'est quoi le F1 ?* La moyenne harmonique de la **précision** (parmi les offres classées X, combien le sont vraiment) et du **rappel** (parmi les vraies offres X, combien ont été trouvées).
