@@ -1,6 +1,6 @@
 # Explication de la présentation — les idées de chaque diapo
 
-Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Portal.pptx) · 10 diapos · ≈ 10 min
+Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Portal.pptx) · 11 diapos · ≈ 11 min
 
 ---
 
@@ -28,7 +28,22 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
   - **3 568** visibles (actives et sans doublon) ;
   - **15** domaines.
 
-## Diapo 3 — La collecte sur trois sites
+## Diapo 3 — Notre méthode : CRISP-DM
+
+**Sujet :** la méthode suivie pour mener le projet.
+
+- CRISP-DM : la méthode standard d'un projet de data science, avec 6 phases qui forment un cycle.
+- Les 6 phases appliquées au projet :
+  1. Métier : classer les offres d'emploi tunisiennes par domaine ;
+  2. Données : 3 sites, aucun domaine fourni, 28 % de salaires ;
+  3. Préparation : nettoyage, doublons, labels faibles, TF-IDF ;
+  4. Modélisation : 6 modèles comparés, SVM linéaire retenu ;
+  5. Évaluation : F1 macro, gold dev pour choisir, gold test pour le score final (0,811) ;
+  6. Déploiement : portail web mis à jour chaque heure.
+- C'est un cycle, pas une ligne droite : l'évaluation sur le gold dev nous a fait revenir à la préparation pour corriger les règles (flèche rouge en pointillés).
+- La suite de la présentation suit ces phases dans l'ordre.
+
+## Diapo 4 — La collecte sur trois sites
 
 **Sujet :** comment on récupère les offres.
 
@@ -41,7 +56,7 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
 - Farojob bloque après ≈ 340 requêtes.
 - LinkedIn et Facebook sont exclus : ils interdisent le scraping.
 
-## Diapo 4 — Des données propres et utiles
+## Diapo 5 — Des données propres et utiles
 
 **Sujet :** le nettoyage des données et un premier résultat.
 
@@ -52,7 +67,7 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
 - Les lieux sont ramenés aux **24 gouvernorats**.
 - **76** doublons entre sites ont été détectés et retirés.
 
-## Diapo 5 — Le défi : pas de labels
+## Diapo 6 — Le défi : pas de labels
 
 **Sujet :** le problème principal du projet, et comment on l'a contourné.
 
@@ -67,7 +82,7 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
   - **Gold test (230)** : le score final, utilisé une seule fois.
 - Les règles font 0,93 sur le dev et 0,82 sur le test : le jeu qui sert à régler est trop optimiste.
 
-## Diapo 6 — Du texte aux modèles
+## Diapo 7 — Du texte aux modèles
 
 **Sujet :** comment un texte devient quelque chose qu'un modèle peut lire.
 
@@ -84,7 +99,7 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
   - le gold test ne sert jamais à apprendre ;
   - F1 macro : chaque domaine compte autant.
 
-## Diapo 7 — Notre démarche, étape par étape
+## Diapo 8 — Notre démarche, étape par étape
 
 **Sujet :** l'ordre du travail, c'est-à-dire sur quoi chaque modèle apprend et sur quoi il est noté.
 
@@ -101,7 +116,7 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
 - Étape 3, mesure finale : le SVM est noté une seule fois sur le gold test, **F1 macro 0,811**.
 - Idée clé : toutes les décisions sont prises sur le dev, le test ne sert qu'à la fin.
 
-## Diapo 8 — Le SVM linéaire l'emporte
+## Diapo 9 — Le SVM linéaire l'emporte
 
 **Sujet :** les résultats sur le gold test.
 
@@ -111,7 +126,7 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
 - CamemBERT passe de 0,695 à 0,796 avec 300 labels humains : la qualité des labels compte plus que le modèle.
 - Naive Bayes fait jeu égal sur le test (0,812), mais le choix s'est fait sur le dev, et l'écart est dans la marge d'erreur.
 
-## Diapo 9 — Ce que disent les erreurs
+## Diapo 10 — Ce que disent les erreurs
 
 **Sujet :** où le modèle se trompe, et pourquoi.
 
@@ -125,7 +140,7 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
 - Ce sont des frontières ambiguës, même pour un humain.
 - Data & IA est le plus petit domaine : chaque erreur pèse lourd sur son score.
 
-## Diapo 10 — Un portail quasi temps réel
+## Diapo 11 — Un portail quasi temps réel
 
 **Sujet :** le site web, et sa mise à jour automatique.
 
