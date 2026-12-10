@@ -7,7 +7,7 @@ Pour chaque diapo :
 - **Questions possibles** : avec une réponse courte ;
 - **Transition** : la phrase qui amène la diapo suivante.
 
-Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Portal.pptx), **9 diapos, ≈ 10 minutes**.
+Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Portal.pptx), **10 diapos, ≈ 10 minutes**.
 
 ---
 
@@ -19,14 +19,17 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
 | 2 | Quatre étapes, un pipeline | 1 min |
 | 3 | La collecte sur trois sites | 1 min |
 | 4 | Des données propres et utiles | 1 min |
-| 5 | Le défi : pas de labels | 1 min 30 |
+| 5 | Le défi : pas de labels | 1 min |
 | 6 | Du texte aux modèles | 1 min |
-| 7 | Le SVM linéaire l'emporte | 1 min 30 |
-| 8 | Ce que disent les erreurs | 1 min |
-| 9 | Un portail quasi temps réel, puis **conclusion orale** | 1 min 30 |
+| 7 | **Notre démarche, étape par étape** (nouvelle) | 1 min |
+| 8 | Le SVM linéaire l'emporte | 1 min |
+| 9 | Ce que disent les erreurs | 1 min |
+| 10 | Un portail quasi temps réel, puis **conclusion orale** | 1 min 30 |
 
-Il n'y a plus de diapo « Limites et perspectives » ni de diapo « Merci / Questions » : la présentation se termine sur le portail (diapo 9).
-- La **conclusion se dit à l'oral** sur la diapo 9 (texte prêt plus bas).
+La diapo 7 a été ajoutée pour rendre la méthode claire : elle montre **dans l'ordre** sur quelles données chaque modèle apprend et sur quelles données il est noté. Comme elle explique le rôle du gold dev et du gold test, les diapos 5 et 8 peuvent être dites plus vite (1 min chacune).
+
+Il n'y a plus de diapo « Limites et perspectives » ni de diapo « Merci / Questions » : la présentation se termine sur le portail (diapo 10).
+- La **conclusion se dit à l'oral** sur la diapo 10 (texte prêt plus bas).
 - Les **limites** sont à garder en tête pour les questions : si le professeur les demande, la réponse est dans la dernière partie de ce document.
 
 ## Répartition proposée (≈ 5 min chacun)
@@ -34,7 +37,7 @@ Il n'y a plus de diapo « Limites et perspectives » ni de diapo « Merci / Ques
 | Diapos | Qui | Thème | Durée |
 |---|---|---|---|
 | 1 à 5 | Sadok | Projet, collecte, données, labels | ≈ 5 min |
-| 6 à 9 + conclusion | Abdelaziz | Modèles, résultats, erreurs, portail | ≈ 5 min |
+| 6 à 10 + conclusion | Abdelaziz | Modèles, démarche, résultats, erreurs, portail | ≈ 5 min 30 |
 
 Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **données** au **machine learning**.
 
@@ -171,11 +174,13 @@ Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **donnée
 - **Pourquoi deux jeux gold ?** Si on corrige les règles en regardant un jeu, le score sur ce jeu devient trop optimiste. C'est exactement ce qu'on observe : 0,93 sur le dev contre 0,82 sur le test. Le test, jamais utilisé pour décider, donne le vrai niveau. C'est le même principe que garder l'examen secret jusqu'au jour J.
 - **L'ordre des règles compte** : la première règle qui correspond gagne. Un « Business Developer » ne doit pas être classé développeur ; la règle du développement logiciel exclut explicitement ce cas.
 
-**À dire (≈ 1 min 30)**
-> « Le vrai défi du projet : pour entraîner un modèle supervisé, il faut des offres dont on connaît déjà le domaine, et nous n'en avions aucune. Nous avons donc utilisé la supervision faible : des règles sur le titre, sinon la catégorie du site. Cela étiquette automatiquement 4 264 offres, mais avec des erreurs. Pour mesurer honnêtement, nous avons constitué deux jeux annotés à la main. Le premier, 300 offres, sert à corriger les règles et choisir le modèle. Le second, 230 offres, n'est utilisé qu'une seule fois, à la fin. La preuve que c'est nécessaire : les règles font 0,93 sur le jeu qui a servi à les écrire, mais seulement 0,82 sur le test. »
+**À dire (≈ 1 min)**
+> « Le vrai défi du projet : pour entraîner un modèle supervisé, il faut des offres dont on connaît déjà le domaine, et nous n'en avions aucune. Nous avons donc utilisé la supervision faible : des règles sur le titre, sinon la catégorie du site. Cela étiquette automatiquement 4 264 offres, mais avec des erreurs. Pour mesurer honnêtement, nous avons constitué deux jeux annotés à la main : le gold dev, 300 offres, et le gold test, 230 offres. Nous verrons dans deux diapos comment chacun est utilisé. Retenez déjà que les règles font 0,93 sur le dev qui a servi à les corriger, mais seulement 0,82 sur le test : c'est pour ça qu'il faut un test séparé. »
+
+Ne détaillez pas ici le rôle de chaque jeu : la diapo 7 le montre visuellement.
 
 **Questions possibles**
-- *Qui a annoté les jeux gold ?* Répondez honnêtement : ils ont été préparés avec l'aide d'un assistant IA, et vous devez les avoir relus. **Relisez-les vraiment avant la soutenance** (fichiers `ml/annotations/*.txt`).
+- *Qui a annoté les jeux gold ?* Répondez honnêtement : ils ont été préparés avec l'aide d'un assistant IA, et vous devez les avoir relus. **Relisez-les vraiment avant la soutenance** (fichiers `data/gold_dev_labels.csv` et `data/gold_test_labels.csv`).
 - *Pourquoi ne pas tout annoter à la main ?* 4 000 offres, c'est des jours de travail. 530 annotations suffisent pour mesurer, et la supervision faible fournit le volume pour entraîner.
 - *Pourquoi 230 offres en test ?* On a tiré 14 offres par domaine selon le label automatique, plus 20 offres que les règles n'arrivaient pas à étiqueter : 15 × 14 + 20 = 230. Ainsi, même les petits domaines sont représentés. Le vrai domaine est ensuite décidé à la main, sans regarder le label automatique.
 
@@ -214,7 +219,7 @@ Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **donnée
 
 - **Le protocole** :
   - **split par groupes de doublons** : une offre republiée 3 fois est toujours entièrement du côté entraînement ou entièrement du côté validation ; sinon le modèle « reconnaîtrait » le texte et le score serait faussé (**fuite de données**) ;
-  - **gold exclu de l'entraînement** : les offres qui servent à mesurer ne servent jamais à apprendre ;
+  - **gold test jamais utilisé pour apprendre** : les offres qui donnent le score final ne servent jamais à l'entraînement. Attention : le gold **dev**, lui, est ajouté à l'entraînement du modèle final (diapo 7). La diapo disait avant « Gold exclu », ce qui prêtait à confusion ; elle est corrigée ;
   - **F1 macro** : la moyenne des F1 de chaque domaine, chacun avec le même poids. Il y a 897 offres en Industrie et 32 en « Autres » : un modèle qui ignorerait les petits domaines aurait une bonne précision globale mais un mauvais F1 macro.
 
 **À dire (≈ 1 min)**
@@ -224,11 +229,52 @@ Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **donnée
 - *C'est quoi le F1 ?* La moyenne harmonique de la **précision** (parmi les offres classées X, combien le sont vraiment) et du **rappel** (parmi les vraies offres X, combien ont été trouvées).
 - *Pourquoi pas Word2Vec ?* TF-IDF est simple, rapide, et très performant avec quelques milliers d'exemples. CamemBERT joue le rôle de la représentation « moderne » dans notre comparaison.
 
-**Transition** : « Voici les résultats. »
+**Transition** : « Avant les résultats, voici dans quel ordre nous avons travaillé. »
 
 ---
 
-## Diapo 7 — « Le SVM linéaire l'emporte »
+## Diapo 7 — « Notre démarche, étape par étape » (nouvelle)
+
+C'est la diapo qui explique **comment on a fait le travail**. Si le professeur ne retient qu'une chose sur la méthode, c'est celle-ci.
+
+**Ce qu'on voit**
+- En haut, les **trois jeux de données**, chacun avec sa couleur, qu'on retrouve ensuite dans les étapes :
+
+  | Jeu | Taille | Qui l'a étiqueté | Rôle |
+  |---|---|---|---|
+  | Labels faibles (gris) | 3 372 offres | les règles, automatiquement | apprendre |
+  | Gold dev (rouge) | 300 offres | à la main | corriger les règles, choisir le modèle |
+  | Gold test (noir) | 230 offres | à la main | **sous clé** jusqu'à la toute fin |
+
+- En dessous, les **trois étapes, dans l'ordre**. Pour chacune : sur quoi le modèle **apprend**, et sur quoi il est **noté**.
+
+  | Étape | Apprend sur | Noté sur | Résultat |
+  |---|---|---|---|
+  | 1. Comparer 6 modèles | labels faibles seuls | gold dev | SVM 0,852 > NB 0,823 → on garde le SVM |
+  | 2. Ré-entraîner le SVM | labels faibles + gold dev (× 3) | aucun : il a vu le dev | le modèle final, celui du site |
+  | 3. Mesure finale | rien : le modèle est figé | gold test | **F1 macro 0,811** |
+
+**À comprendre**
+- **Avant l'étape 1**, le gold dev a déjà servi à **corriger les règles** : l'exactitude des règles sur le dev est passée de 70 % à 92 %.
+- **Étape 1, pourquoi sans le dev ?** Pour pouvoir **noter** les modèles sur le dev. Un modèle qui a vu une offre pendant l'entraînement ne peut pas être noté honnêtement dessus. Les 6 modèles sont comparés dans les mêmes conditions, et le meilleur sur le dev est choisi **automatiquement** par le code.
+- **Étape 2, pourquoi ajouter le dev ?** Le choix est fait, le dev n'a plus de rôle de mesure. Ce sont nos seuls labels vérifiés, alors on s'en sert pour apprendre, avec un **poids de 3** (une offre vérifiée compte comme 3 offres automatiques). Gain sur le test : SVM 0,776 → 0,811, CamemBERT 0,695 → 0,796.
+- **Étape 3, pourquoi une seule fois ?** Le test n'a servi à **aucune décision**. C'est donc le seul score honnête, celui qu'on annonce.
+- **La couleur noire du gold test n'apparaît qu'à l'étape 3** : c'est le message visuel de la diapo.
+- **Détail à connaître** : le code calcule aussi les scores sur le test à l'étape 1, pour information (ce sont les barres grises de la diapo suivante). Mais le choix n'utilise que le dev, et la règle de choix était fixée avant.
+
+**À dire (≈ 1 min)**
+> « Voici dans quel ordre nous avons travaillé. Nous avons trois jeux de données : les labels faibles, automatiques, pour apprendre ; le gold dev, annoté à la main, pour corriger les règles et choisir le modèle ; et le gold test, annoté à la main, gardé sous clé jusqu'à la fin. Étape 1 : nous entraînons les 6 modèles sur les seuls labels faibles et nous les notons sur le gold dev. Le SVM est le meilleur, nous le gardons. Étape 2 : nous le ré-entraînons en ajoutant les 300 offres du gold dev, nos seuls labels vérifiés ; c'est ce modèle qui classe le site. Étape 3 : nous le notons une seule fois sur le gold test, qui n'a servi à aucune décision. Résultat : 0,811 de F1 macro. »
+
+**Questions possibles**
+- *Pourquoi ne pas avoir pris Naive Bayes, qui fait 0,812 sur le test ?* Le choix se fait à l'étape 1, sur le dev, où le SVM était devant (0,852 contre 0,823). Changer d'avis en voyant le test reviendrait à utiliser le test pour décider. De plus, avec 230 offres, la marge d'erreur est d'environ ± 0,05 : les deux sont équivalents.
+- *Le score du dev du modèle final ?* On ne le donne pas : le modèle final a appris sur le dev, ce score n'aurait aucun sens.
+- *Et CamemBERT ?* Il suit les mêmes étapes, à part : 0,741 sur le dev à l'étape 1, puis 0,796 sur le test après ré-entraînement avec le gold dev.
+
+**Transition** : « Voici maintenant les résultats en détail. »
+
+---
+
+## Diapo 8 — « Le SVM linéaire l'emporte »
 
 **Ce qu'on voit**
 - **Graphique** : F1 macro de chaque modèle sur le **gold test** (230 offres jamais vues).
@@ -237,7 +283,8 @@ Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **donnée
   - « Règles (référence) », en gris clair, est le score des règles elles-mêmes : c'est le point de comparaison.
 - **0,811** : F1 macro du SVM final ; **81,7 %** des offres sont bien classées (188 sur 230).
 - **0,695 → 0,796** : CamemBERT gagne 0,10 point quand on lui ajoute 300 labels humains.
-- **Note en petit** : le modèle a été choisi sur le dev, et Naive Bayes fait jeu égal sur le test.
+- **Note en petit** : « final » = étape 2 de la diapo 7 (labels faibles + gold dev) ; les autres barres = étape 1 (labels faibles seuls). Naive Bayes fait jeu égal sur le test.
+- **Attention, piège** : le 0,812 de Naive Bayes et le 0,811 du SVM final ne sont pas entraînés sur les mêmes données. À données égales (étape 1), Naive Bayes fait mieux que le SVM sur le test (0,812 contre 0,776). Si on vous le fait remarquer, reconnaissez-le franchement et donnez la réponse de la diapo 7 : le choix s'est fait sur le dev.
 
 **À comprendre**
 - **Le modèle bat les règles qui l'ont entraîné** (0,811 contre 0,768). C'est possible parce que :
@@ -252,8 +299,8 @@ Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **donnée
   - **La leçon** : la qualité des labels compte plus que la puissance du modèle.
 - **Naive Bayes à 0,812** : on a choisi le modèle sur le dev, où le SVM était nettement devant (0,852 contre 0,823). Changer de choix après avoir vu le test serait de la triche. L'écart de 0,001 est négligeable devant la marge d'erreur (± 0,05 avec 230 offres).
 
-**À dire (≈ 1 min 30)**
-> « Voici les scores sur le jeu de test, jamais vu pendant le développement. Le modèle retenu est un SVM linéaire, ré-entraîné sur les labels faibles et les 300 offres annotées du dev. Il obtient un F1 macro de 0,811, soit 81,7 % des offres bien classées. Il fait mieux que les règles qui ont produit ses propres labels, car il apprend aussi le vocabulaire de la description. Les modèles linéaires dominent ; les arbres sur-apprennent le bruit. CamemBERT, entraîné seulement sur les labels faibles, n'atteint que 0,695 ; avec 300 labels humains, il monte à 0,796. Notre conclusion : la qualité des labels compte plus que le modèle. Enfin, par honnêteté : Naive Bayes fait jeu égal sur le test, mais nous avions choisi le modèle sur le dev, comme il se doit. »
+**À dire (≈ 1 min)**
+> « Voici les scores sur le gold test. En rouge, notre SVM final, celui de l'étape 2 : 0,811 de F1 macro, soit 81,7 % des offres bien classées. Il fait mieux que les règles qui ont produit ses propres labels, car il lit aussi la description. Les modèles linéaires dominent ; les arbres sur-apprennent le bruit des labels. CamemBERT passe de 0,695 à 0,796 quand on lui ajoute les 300 labels humains : la qualité des labels compte plus que le modèle. Naive Bayes fait jeu égal sur le test, mais, comme on l'a vu, le choix s'est fait sur le dev. »
 
 **Questions possibles**
 - *Pourquoi ne pas avoir pris Naive Bayes, alors ?* Voir ci-dessus : le choix se fait sur le dev. Choisir d'après le test, c'est utiliser le test pour décider, et le score ne serait plus honnête.
@@ -263,7 +310,7 @@ Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **donnée
 
 ---
 
-## Diapo 8 — « Ce que disent les erreurs »
+## Diapo 9 — « Ce que disent les erreurs »
 
 **Ce qu'on voit**
 - **Graphique** : F1 du SVM final **par domaine**. En rouge, les trois domaines sous 0,70.
@@ -289,7 +336,7 @@ Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **donnée
 
 ---
 
-## Diapo 9 — « Un portail quasi temps réel »
+## Diapo 10 — « Un portail quasi temps réel »
 
 **Ce qu'on voit**
 - **Capture** de la page d'accueil, filtrée sur « Data & IA » (43 offres). On y voit :
@@ -313,14 +360,14 @@ Changer d'orateur à la diapo 6 tombe bien : c'est là qu'on passe des **donnée
 **À dire (≈ 1 min)**
 > « Le portail est un site FastAPI. On peut chercher par mot-clé, filtrer par domaine, gouvernorat, contrat, site ou date. Chaque offre affiche son domaine prédit avec un score de confiance. Un tableau de bord donne les statistiques du marché, et une API JSON expose les mêmes données. Pour le temps réel : toutes les heures, un pipeline télécharge seulement les nouvelles offres, retire celles qui ont expiré et les doublons, et classe les nouvelles. Côté navigateur, la page vérifie chaque minute s'il y a du nouveau et affiche un bandeau. »
 
-**Conclusion orale, toujours sur la diapo 9 (≈ 30 s)**
+**Conclusion orale, toujours sur la diapo 10 (≈ 30 s)**
 
 Il n'y a plus de diapo de conclusion : il faut donc **annoncer clairement la fin**, sinon le public ne sait pas que la présentation est terminée.
 > « Pour conclure : nous avons construit une chaîne complète, de la collecte des offres sur trois sites jusqu'à un portail mis à jour automatiquement, avec un classifieur qui atteint un F1 macro de 0,811 sur des offres jamais vues. Les principales pistes d'amélioration sont d'annoter davantage d'offres et de combiner le SVM avec CamemBERT. Merci pour votre attention ; nous pouvons vous montrer le portail en direct et répondre à vos questions. »
 
 **Démo (pendant les questions, si le professeur le souhaite, ≈ 1 min)**
 
-Les 9 diapos font déjà ≈ 10 minutes : gardez la démo pour après, au moment des questions. Lancez le site **avant** la soutenance (`python -X utf8 -m web`, puis http://localhost:8000), puis :
+Les 10 diapos font déjà ≈ 10 minutes : gardez la démo pour après, au moment des questions. Lancez le site **avant** la soutenance (`python -X utf8 -m web`, puis http://localhost:8000), puis :
 1. filtrer sur « Data & IA » ;
 2. ouvrir une fiche offre et montrer le domaine et son score ;
 3. ouvrir le tableau de bord ;
