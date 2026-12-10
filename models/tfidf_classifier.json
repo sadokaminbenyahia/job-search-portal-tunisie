@@ -1,0 +1,9 @@
+{
+  "modele": "SVM linéaire",
+  "gold_test": {
+    "accuracy": 0.8174,
+    "f1_macro": 0.811
+  },
+  "n_train": 3336,
+  "date": "2026-12-10 01:45"
+}

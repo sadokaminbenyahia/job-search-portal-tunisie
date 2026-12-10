@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Emploi Tunisie — offres classées par domaine{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/"><span class="brand-mark">E</span> Emploi<strong>TN</strong></a>
+    <nav>
+      <a href="/" class="{{ 'active' if request.url.path == '/' }}">Offres</a>
+      <a href="/stats" class="{{ 'active' if request.url.path == '/stats' }}">Tableau de bord</a>
+      <a href="/a-propos" class="{{ 'active' if request.url.path == '/a-propos' }}">Méthode</a>
+    </nav>
+  </div>
+</header>
+<div id="live-banner" class="live-banner" hidden role="status">
+  <div class="wrap"><span id="live-text">De nouvelles offres sont disponibles.</span>
+    <a href="" onclick="location.reload(); return false;">Actualiser</a></div>
+</div>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap footer">
+  Projet étudiant de machine learning — offres collectées sur Keejob, Tanitjobs et Farojob
+  (robots.txt respecté, une requête toutes les 1,5 s). Chaque offre renvoie vers l'annonce d'origine.
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

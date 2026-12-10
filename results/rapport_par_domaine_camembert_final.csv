@@ -1,0 +1,19 @@
+,precision,recall,f1-score,support
+dev_logiciel,0.733,0.786,0.759,14.0
+data_ia,0.583,0.875,0.7,8.0
+infra_it,0.692,0.643,0.667,14.0
+finance_compta,1.0,1.0,1.0,16.0
+commercial,0.714,0.75,0.732,20.0
+marketing_com,0.929,0.867,0.897,15.0
+service_client,0.769,0.833,0.8,12.0
+rh_admin,0.824,0.824,0.824,17.0
+industrie,0.677,0.955,0.792,22.0
+btp_archi,0.923,0.706,0.8,17.0
+logistique,0.833,0.882,0.857,17.0
+sante,0.929,0.867,0.897,15.0
+hotellerie,0.786,0.846,0.815,13.0
+enseignement,0.929,0.929,0.929,14.0
+autres,1.0,0.312,0.476,16.0
+accuracy,0.804,0.804,0.804,0.804
+macro avg,0.821,0.805,0.796,230.0
+weighted avg,0.826,0.804,0.798,230.0

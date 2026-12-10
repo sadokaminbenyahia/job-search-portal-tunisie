@@ -1,0 +1,30 @@
+{% macro domain_chip(key, small=False) -%}
+{%- if key -%}
+<a class="chip{{ ' chip-sm' if small }}" href="/?domaine={{ key }}" style="--c: {{ COLORS.get(key, '#6b7280') }}">{{ DOMAINS.get(key, key) }}</a>
+{%- else -%}
+<span class="chip chip-muted{{ ' chip-sm' if small }}">Non classé</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro offer_card(o) -%}
+<article class="card">
+  <div class="card-head">
+    <h3><a href="/offre/{{ o.id }}">{{ o.titre }}</a></h3>
+    {% if o.actif == 0 %}<span class="badge badge-off">Expirée</span>{% endif %}
+  </div>
+  <div class="card-meta">
+    <span class="company">{{ o.entreprise or 'Entreprise non précisée' }}</span>
+    {% if o.gouvernorat %}<span>· {{ o.ville if o.ville and o.ville != o.gouvernorat else '' }}{{ ', ' if o.ville and o.ville != o.gouvernorat }}{{ o.gouvernorat }}</span>{% endif %}
+  </div>
+  <div class="card-tags">
+    {{ domain_chip(o.domaine_predit, small=True) }}
+    {% if o.type_contrat %}<span class="tag">{{ o.type_contrat }}</span>{% endif %}
+    {% if o.mode_travail and o.mode_travail != 'Sur site' %}<span class="tag">{{ o.mode_travail }}</span>{% endif %}
+    {% set sal = salary(o) %}{% if sal %}<span class="tag tag-money">{{ sal }}</span>{% endif %}
+  </div>
+  <div class="card-foot">
+    <span>{{ relative_day(o.date_pub) }}</span>
+    <span class="src src-{{ o.source }}">{{ SOURCES.get(o.source, o.source) }}</span>
+  </div>
+</article>
+{%- endmacro %}

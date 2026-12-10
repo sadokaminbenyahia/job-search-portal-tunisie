@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import offer_card %}
+{% block content %}
+<section class="hero">
+  <h1>Les offres d'emploi en Tunisie, classées par domaine</h1>
+  <p class="lead">{{ n_actives }} offres actives de Keejob, Tanitjobs et Farojob{% if n_nouvelles %},
+    dont <a href="/?periode=1">{{ n_nouvelles }} publiées depuis hier</a>{% endif %}.
+    Chaque offre est classée automatiquement par un modèle de machine learning.</p>
+  <form class="search" action="/" method="get" role="search">
+    <label class="visually-hidden" for="q">Rechercher</label>
+    <input id="q" name="q" type="search" value="{{ f.q }}" placeholder="Métier, compétence, entreprise… (ex. comptable, React, Sfax)" autocomplete="off">
+    {% for k in ['domaine', 'gouvernorat', 'contrat', 'source', 'periode'] %}{% if f[k] %}<input type="hidden" name="{{ k }}" value="{{ f[k] }}">{% endif %}{% endfor %}
+    <button type="submit">Rechercher</button>
+  </form>
+  <p class="live-status" id="live-status" data-last="{{ derniere_scrape }}">
+    {% if maj and maj.fin %}Dernière mise à jour automatique : {{ maj.fin.replace('T', ' à ')[:-3] }}{% if maj.statut != 'ok' %} (avec erreurs){% endif %}.
+    {% else %}Dernière collecte : {{ derniere_scrape.replace('T', ' à ')[:-3] if derniere_scrape }}.{% endif %}
+  </p>
+</section>
+
+<div class="layout">
+  <aside class="filters" aria-label="Filtres">
+    <form method="get" action="/" id="filter-form">
+      {% if f.q %}<input type="hidden" name="q" value="{{ f.q }}">{% endif %}
+      <fieldset>
+        <legend>Domaine</legend>
+        <label class="opt"><input type="radio" name="domaine" value="" {{ 'checked' if not f.domaine }}> Tous</label>
+        {% for key, label, n in facets.domaine %}
+        <label class="opt{{ ' opt-empty' if n == 0 }}"><input type="radio" name="domaine" value="{{ key }}" {{ 'checked' if f.domaine == key }}>
+          <span class="dot" style="--c: {{ COLORS[key] }}"></span>{{ label }} <span class="count">{{ n }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <fieldset>
+        <legend><label for="gouvernorat">Gouvernorat</label></legend>
+        <select name="gouvernorat" id="gouvernorat">
+          <option value="">Toute la Tunisie</option>
+          {% for key, label, n in facets.gouvernorat %}<option value="{{ key }}" {{ 'selected' if f.gouvernorat == key }}>{{ label }} ({{ n }})</option>{% endfor %}
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend><label for="contrat">Contrat</label></legend>
+        <select name="contrat" id="contrat">
+          <option value="">Tous</option>
+          {% for key, label, n in facets.contrat %}{% if n or f.contrat == key %}<option value="{{ key }}" {{ 'selected' if f.contrat == key }}>{{ label }} ({{ n }})</option>{% endif %}{% endfor %}
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend><label for="periode">Publication</label></legend>
+        <select name="periode" id="periode">
+          <option value="">Toutes les dates</option>
+          {% for key, label in PERIODES.items() %}<option value="{{ key }}" {{ 'selected' if f.periode == key }}>{{ label }}</option>{% endfor %}
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>Source</legend>
+        <label class="opt"><input type="radio" name="source" value="" {{ 'checked' if not f.source }}> Tous les sites</label>
+        {% for key, label, n in facets.source %}
+        <label class="opt{{ ' opt-empty' if n == 0 }}"><input type="radio" name="source" value="{{ key }}" {{ 'checked' if f.source == key }}> {{ label }} <span class="count">{{ n }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <fieldset>
+        <legend>Options</legend>
+        <label class="opt"><input type="checkbox" name="salaire" value="1" {{ 'checked' if f.salaire }}> Salaire indiqué</label>
+        <label class="opt"><input type="checkbox" name="teletravail" value="1" {{ 'checked' if f.teletravail }}> Télétravail / hybride</label>
+        <label class="opt"><input type="checkbox" name="archives" value="1" {{ 'checked' if f.archives }}> Inclure les offres expirées</label>
+      </fieldset>
+      <noscript><button type="submit">Appliquer les filtres</button></noscript>
+    </form>
+  </aside>
+
+  <section class="results" aria-live="polite">
+    <div class="results-head">
+      <p><strong>{{ total }}</strong> offre{{ 's' if total != 1 }}
+        {% if f.domaine %} en <em>{{ DOMAINS[f.domaine] }}</em>{% endif %}
+        {% if f.gouvernorat %} à <em>{{ f.gouvernorat }}</em>{% endif %}
+        {% if f.q %} pour « {{ f.q }} »{% endif %}
+        {% if f.query_string(tri='', page='') %} · <a href="/">effacer les filtres</a>{% endif %}</p>
+      <form method="get" action="/" class="sort">
+        {% for k in ['q', 'domaine', 'gouvernorat', 'contrat', 'source', 'periode'] %}{% if f[k] %}<input type="hidden" name="{{ k }}" value="{{ f[k] }}">{% endif %}{% endfor %}
+        {% for k in ['salaire', 'teletravail', 'archives'] %}{% if f[k] %}<input type="hidden" name="{{ k }}" value="1">{% endif %}{% endfor %}
+        <label for="tri">Trier par</label>
+        <select name="tri" id="tri" onchange="this.form.submit()">
+          <option value="date" {{ 'selected' if f.tri == 'date' }}>Plus récentes</option>
+          <option value="salaire" {{ 'selected' if f.tri == 'salaire' }}>Salaire</option>
+          {% if f.q %}<option value="pertinence" {{ 'selected' if f.tri == 'pertinence' }}>Pertinence</option>{% endif %}
+        </select>
+      </form>
+    </div>
+
+    {% if offres %}
+      <div class="cards">{% for o in offres %}{{ offer_card(o) }}{% endfor %}</div>
+      {% if pages > 1 %}
+      <nav class="pager" aria-label="Pages">
+        {% if f.page > 1 %}<a href="/?{{ f.query_string(page=f.page - 1) }}">← Précédente</a>{% endif %}
+        <span>Page {{ f.page }} / {{ pages }}</span>
+        {% if f.page < pages %}<a href="/?{{ f.query_string(page=f.page + 1) }}">Suivante →</a>{% endif %}
+      </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <h2>Aucune offre ne correspond</h2>
+        <p>Essayez un mot plus général, un autre gouvernorat, ou <a href="/?{{ f.query_string(periode='', contrat='', salaire='', teletravail='') }}">retirez les filtres de date, de contrat et de salaire</a>.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

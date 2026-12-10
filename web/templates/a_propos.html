@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Méthode — EmploiTN{% endblock %}
+{% block content %}
+<h1 class="page-title">Comment fonctionne le portail</h1>
+<div class="prose">
+  <section>
+    <h2>1. Collecte (web scraping)</h2>
+    <p>Trois sites tunisiens sont parcourus : <strong>Keejob</strong>, <strong>Tanitjobs</strong> et <strong>Farojob</strong>.
+      Le robot respecte leur fichier <code>robots.txt</code>, s'identifie comme projet étudiant et attend 1,5 s entre deux pages.
+      Pour chaque offre on garde le titre, l'entreprise, le lieu, le contrat, l'expérience, le salaire, la date et la description.
+      Les e-mails et numéros de téléphone des descriptions sont masqués.</p>
+    <p>LinkedIn et Facebook n'ont pas été collectés : leurs conditions d'utilisation interdisent le scraping et le contenu n'est visible qu'une fois connecté.</p>
+  </section>
+  <section>
+    <h2>2. Mise à jour en continu</h2>
+    <p>Le script <code>pipeline.py --loop</code> repasse sur les sites toutes les heures. Il ne télécharge que les nouvelles offres,
+      retire celles qui ne sont plus en ligne, repère les offres publiées sur plusieurs sites, puis classe les nouvelles offres.
+      Le site lit la même base : une page ouverte affiche un bandeau quand de nouvelles offres arrivent.</p>
+  </section>
+  <section>
+    <h2>3. Classification par domaine</h2>
+    <p>Les sites n'utilisent pas nos domaines. On construit donc des <strong>labels faibles</strong> : des règles sur le titre
+      (« comptable » → Finance) puis, à défaut, les catégories du site. Un modèle apprend ensuite sur ces exemples, ce qui lui permet de
+      classer aussi les offres sans titre clair. Deux familles de modèles ont été comparées :</p>
+    <ul>
+      <li><strong>TF-IDF + modèle linéaire</strong> (SVM, régression logistique, Naive Bayes), Random Forest et XGBoost ;</li>
+      <li><strong>CamemBERT</strong>, un modèle de langue français pré-entraîné, affiné sur nos offres.</li>
+    </ul>
+    <p>La qualité est mesurée sur des offres <strong>annotées à la main</strong> (voir le <a href="/stats">tableau de bord</a>).</p>
+    <h3>Les {{ DOMAINS | length }} domaines</h3>
+    <div class="chips">{% for k, label in DOMAINS.items() %}<a class="chip" href="/?domaine={{ k }}" style="--c: {{ COLORS[k] }}">{{ label }}</a>{% endfor %}</div>
+  </section>
+  <section class="panel tryit">
+    <h2>Essayer le classifieur</h2>
+    <form id="classify-form">
+      <label for="c-titre">Titre du poste</label>
+      <input id="c-titre" name="titre" required placeholder="ex. Ingénieur data / Power BI">
+      <label for="c-desc">Description (facultatif)</label>
+      <textarea id="c-desc" name="description" rows="4" placeholder="Missions, compétences…"></textarea>
+      <button type="submit">Classer</button>
+    </form>
+    <p id="classify-result" class="classify-result" role="status"></p>
+  </section>
+</div>
+{% endblock %}

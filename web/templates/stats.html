@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — EmploiTN{% endblock %}
+{% block content %}
+<h1 class="page-title">Tableau de bord du marché</h1>
+<p class="lead">Calculé sur les {{ s.n_actives }} offres actives (doublons entre sites retirés).
+  {% if s.maj and s.maj.fin %}Dernière mise à jour : {{ s.maj.fin.replace('T', ' à ')[:-3] }}.{% endif %}</p>
+
+<div class="kpis">
+  <div class="kpi"><span class="kpi-v">{{ s.n_actives }}</span><span class="kpi-l">offres actives</span></div>
+  <div class="kpi"><span class="kpi-v">{{ s.n_entreprises }}</span><span class="kpi-l">entreprises qui recrutent</span></div>
+  <div class="kpi"><span class="kpi-v">{{ s.taux_salaire }} %</span><span class="kpi-l">des offres indiquent un salaire</span></div>
+  <div class="kpi"><span class="kpi-v">{{ s.n_doublons }}</span><span class="kpi-l">doublons entre sites détectés</span></div>
+</div>
+
+<div class="grid2">
+  <section class="panel">
+    <h2>Offres par domaine</h2>
+    {% set maxd = (s.par_domaine | map(attribute=2) | max) if s.par_domaine else 1 %}
+    <ul class="bars">
+      {% for key, label, n in s.par_domaine %}
+      <li><a href="/?domaine={{ key }}" class="bar-label">{{ label }}</a>
+        <span class="bar" style="--w: {{ (100 * n / maxd) | round(1) }}%; --c: {{ COLORS.get(key, '#6b7280') }}"></span>
+        <span class="bar-n">{{ n }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Salaire médian proposé (TND / mois)</h2>
+    <p class="hint">Domaines avec au moins 5 offres chiffrées ; milieu de la fourchette quand il y en a une.</p>
+    {% set maxs = (s.salaires | map(attribute=2) | max) if s.salaires else 1 %}
+    <ul class="bars">
+      {% for key, label, med, n in s.salaires %}
+      <li><span class="bar-label">{{ label }}</span>
+        <span class="bar" style="--w: {{ (100 * med / maxs) | round(1) }}%; --c: {{ COLORS.get(key, '#6b7280') }}"></span>
+        <span class="bar-n" title="{{ n }} offres">{{ "{:,}".format(med).replace(",", " ") }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Offres publiées par jour (60 derniers jours)</h2>
+  {% set pts = s.par_jour %}{% set maxj = (pts | map(attribute=1) | max) or 1 %}
+  {% set W = 900 %}{% set H = 180 %}{% set step = W / ((pts | length) - 1 if (pts | length) > 1 else 1) %}
+  <svg class="line" viewBox="0 0 {{ W + 50 }} {{ H + 30 }}" role="img" aria-label="Nombre d'offres publiées par jour">
+    {% for g in [0, 0.5, 1] %}
+      <line x1="40" x2="{{ W + 40 }}" y1="{{ 10 + H - g * H }}" y2="{{ 10 + H - g * H }}" class="grid"/>
+      <text x="34" y="{{ 14 + H - g * H }}" text-anchor="end">{{ (g * maxj) | round | int }}</text>
+    {% endfor %}
+    {% for d, n in pts %}
+      <rect x="{{ 40 + loop.index0 * step - step * 0.38 }}" y="{{ 10 + H - H * n / maxj }}" width="{{ step * 0.76 }}"
+            height="{{ H * n / maxj }}" class="col"><title>{{ d }} : {{ n }} offres</title></rect>
+      {% if loop.index0 % 10 == 0 or loop.last %}<text x="{{ 40 + loop.index0 * step }}" y="{{ H + 26 }}" text-anchor="middle">{{ d[8:10] }}/{{ d[5:7] }}</text>{% endif %}
+    {% endfor %}
+  </svg>
+</section>
+
+<div class="grid3">
+  <section class="panel">
+    <h2>Par gouvernorat</h2>
+    {% set maxg = (s.par_gouvernorat | map(attribute=1) | max) if s.par_gouvernorat else 1 %}
+    <ul class="bars bars-compact">
+      {% for g, n in s.par_gouvernorat %}
+      <li><a class="bar-label" href="/?gouvernorat={{ g }}">{{ g }}</a><span class="bar" style="--w: {{ (100 * n / maxg) | round(1) }}%"></span><span class="bar-n">{{ n }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Entreprises qui publient le plus</h2>
+    <ol class="toplist">{% for e, n in s.top_entreprises %}<li><a href="/?q={{ e | urlencode }}">{{ e }}</a><span>{{ n }}</span></li>{% endfor %}</ol>
+  </section>
+  <section class="panel">
+    <h2>Sources</h2>
+    <table class="tbl">
+      <thead><tr><th>Site</th><th>Actives</th><th>En base</th></tr></thead>
+      <tbody>
+      {% set totals = dict(s.par_source_total) %}
+      {% for name, n in s.par_source %}<tr><td>{{ name }}</td><td>{{ n }}</td><td>{{ totals.get(name, '') }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">« En base » inclut les offres expirées et les archives Farojob, utilisées pour entraîner le modèle.</p>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Qualité de la classification automatique</h2>
+  <p>Score F1 macro (moyenne des F1 de chaque domaine). <strong>Gold test</strong> : 230 offres annotées à la main,
+    jamais utilisées pour régler les modèles. Modèle utilisé sur le site : <strong>{{ s.modele_utilise or '—' }}</strong>.</p>
+  {% if s.resultats.table %}
+  <table class="tbl tbl-wide">
+    <thead><tr><th>Modèle</th>{% for j in s.resultats.jeux %}<th>{{ {'val_faible': 'Validation (labels faibles)', 'gold_dev': 'Gold dev', 'gold_test': 'Gold test'}[j] }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for m, vals in s.resultats.table %}<tr><td>{{ m }}</td>{% for v in vals %}<td>{{ '%.3f' % v if v is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  <p class="hint">Les règles ont été mises au point en regardant le gold dev : leur score sur ce jeu est donc optimiste.
+    Les lignes « final » sont entraînées avec le gold dev, d'où l'absence de score dev.</p>
+  {% endif %}
+  <p><a href="/a-propos">Comment les offres sont collectées et classées →</a></p>
+</section>
+{% endblock %}

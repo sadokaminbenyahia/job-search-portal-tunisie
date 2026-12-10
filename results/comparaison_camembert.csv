@@ -1,0 +1,4 @@
+modele,jeu,accuracy,f1_macro,temps_s
+CamemBERT,val_faible,0.8815,0.7333,4780
+CamemBERT,gold_dev,0.8433,0.7413,4780
+CamemBERT,gold_test,0.7565,0.6948,4780

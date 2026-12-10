@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import domain_chip %}
+{% block title %}{{ o.titre }} — {{ o.entreprise or 'EmploiTN' }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/">← Toutes les offres</a>{% if o.domaine_predit %} · <a href="/?domaine={{ o.domaine_predit }}">{{ DOMAINS[o.domaine_predit] }}</a>{% endif %}</p>
+<div class="detail">
+  <article class="detail-main">
+    <header>
+      {% if o.actif == 0 %}<p class="notice">Cette offre n'est plus en ligne sur le site d'origine.</p>{% endif %}
+      <h1>{{ o.titre }}</h1>
+      <p class="detail-company">{{ o.entreprise or 'Entreprise non précisée' }}{% if o.secteur_entreprise %} · {{ o.secteur_entreprise }}{% endif %}</p>
+      <div class="card-tags">{{ domain_chip(o.domaine_predit) }}
+        {% if o.domaine_score is not none and o.domaine_score == o.domaine_score %}<span class="tag" title="Score du modèle {{ o.domaine_modele }} pour ce domaine">score {{ (o.domaine_score * 100) | round | int }} %</span>{% endif %}
+      </div>
+    </header>
+    <section class="desc">
+      <h2>Description</h2>
+      {% for para in (o.description or 'Pas de description.').split('\n') %}{% if para.strip() %}
+        {% if para.startswith('- ') %}<p class="bullet">{{ para[2:] }}</p>{% else %}<p>{{ para }}</p>{% endif %}
+      {% endif %}{% endfor %}
+    </section>
+    {% if o.mots_cles %}<section><h2>Mots-clés</h2><p class="kw">{% for k in o.mots_cles.split(' | ') if k %}<span class="tag">{{ k }}</span>{% endfor %}</p></section>{% endif %}
+  </article>
+
+  <aside class="detail-side">
+    <a class="btn" href="{{ o.url }}" target="_blank" rel="noopener">Postuler sur {{ SOURCES.get(o.source, o.source) }} ↗</a>
+    <dl class="facts">
+      {% set sal = salary(o) %}
+      <dt>Salaire</dt><dd>{{ sal or (o.salaire_texte or 'Non communiqué') }}</dd>
+      <dt>Lieu</dt><dd>{{ o.lieu or o.ville or '—' }}{% if o.gouvernorat and o.gouvernorat not in (o.lieu or '') %} ({{ o.gouvernorat }}){% endif %}</dd>
+      {% for label, key in [('Contrat', 'type_contrat'), ('Mode de travail', 'mode_travail'), ('Expérience', 'experience'),
+                             ("Niveau d'études", 'niveau_etude'), ('Langues', 'langues'), ('Disponibilité', 'disponibilite'),
+                             ('Catégories du site', 'metiers')] %}
+        {% if o[key] %}<dt>{{ label }}</dt><dd>{{ o[key] }}</dd>{% endif %}
+      {% endfor %}
+      <dt>Publiée</dt><dd>{{ o.date_publication or '—' }}{% if o.date_pub == o.date_pub and o.date_pub %} ({{ relative_day(o.date_pub) }}){% endif %}</dd>
+      {% if o.date_expiration %}<dt>Expire</dt><dd>{{ o.date_expiration[:10] }}</dd>{% endif %}
+      <dt>Source</dt><dd>{{ SOURCES.get(o.source, o.source) }}</dd>
+    </dl>
+    {% if autres_sites %}<div class="also"><h3>Aussi publiée sur</h3>
+      {% for d in autres_sites %}<a href="{{ d.url }}" target="_blank" rel="noopener">{{ SOURCES.get(d.source, d.source) }} ↗</a>{% endfor %}</div>{% endif %}
+    {% if original %}<div class="also"><h3>Doublon de</h3>
+      {% for d in original %}<a href="/offre/{{ d.id }}">l'offre {{ SOURCES.get(d.source, d.source) }}</a>{% endfor %}</div>{% endif %}
+    {% if similaires %}
+    <div class="similar"><h3>Offres proches</h3>
+      <ul>{% for s in similaires %}<li><a href="/offre/{{ s.id }}">{{ s.titre }}</a><span>{{ s.entreprise }}{% if s.gouvernorat %} · {{ s.gouvernorat }}{% endif %}</span></li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Outils locaux
+.claude/
+.vscode/
+.idea/
+
+# Guide personnel de préparation (non publié)
+GUIDE_CODE.md
+
+# Modèle CamemBERT : 442 Mo, au-delà de la limite GitHub (100 Mo).
+# Le régénérer avec : python -m ml.camembert --final
+models/camembert/
+
+# Journaux d'exécution
+*.log
+
+# Fichiers de verrouillage Office
+~$*

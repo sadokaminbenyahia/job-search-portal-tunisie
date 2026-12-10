@@ -1,0 +1,2 @@
+modele,jeu,accuracy,f1_macro,temps_s
+CamemBERT — final (faible + gold dev),gold_test,0.8043,0.7962,6553

@@ -1,0 +1,19 @@
+modele,jeu,accuracy,f1_macro,temps_s
+Règles (labels faibles),gold_dev,0.9133,0.9052,
+Règles (labels faibles),gold_test,0.7565,0.7677,
+Naive Bayes (Complement),val_faible,0.8372,0.765,1.8
+Naive Bayes (Complement),gold_dev,0.84,0.8234,1.8
+Naive Bayes (Complement),gold_test,0.813,0.8117,1.8
+Régression logistique,val_faible,0.8783,0.8504,7.5
+Régression logistique,gold_dev,0.8133,0.7947,7.5
+Régression logistique,gold_test,0.7696,0.7716,7.5
+SVM linéaire,val_faible,0.8849,0.8466,2.4
+SVM linéaire,gold_dev,0.86,0.8521,2.4
+SVM linéaire,gold_test,0.7739,0.7757,2.4
+Random Forest,val_faible,0.8207,0.7315,4.2
+Random Forest,gold_dev,0.6767,0.6485,4.2
+Random Forest,gold_test,0.6261,0.6366,4.2
+XGBoost,val_faible,0.8701,0.812,81.8
+XGBoost,gold_dev,0.79,0.7631,81.8
+XGBoost,gold_test,0.7217,0.7286,81.8
+SVM linéaire — final (faible + gold dev),gold_test,0.8174,0.811,
