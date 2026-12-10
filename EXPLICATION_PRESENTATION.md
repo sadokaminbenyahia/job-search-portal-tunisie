@@ -21,7 +21,7 @@ Présentation : [presentation/Job_Search_Portal.pptx](presentation/Job_Search_Po
 | 4 | Des données propres et utiles | 1 min |
 | 5 | Le défi : pas de labels | 1 min |
 | 6 | Du texte aux modèles | 1 min |
-| 7 | **Notre démarche, étape par étape** | 1 min |
+| 7 | **Notre démarche, étape par étape** (nouvelle) | 1 min |
 | 8 | Le SVM linéaire l'emporte | 1 min |
 | 9 | Ce que disent les erreurs | 1 min |
 | 10 | Un portail quasi temps réel, puis **conclusion orale** | 1 min 30 |
@@ -233,44 +233,42 @@ Ne détaillez pas ici le rôle de chaque jeu : la diapo 7 le montre visuellement
 
 ---
 
-## Diapo 7 — « Notre démarche, étape par étape »
+## Diapo 7 — « Notre démarche, étape par étape » (nouvelle)
 
 C'est la diapo qui explique **comment on a fait le travail**. Si le professeur ne retient qu'une chose sur la méthode, c'est celle-ci.
 
-**Comment lire le tableau**
-- **Chaque ligne** est un jeu de données ; **chaque colonne** est une étape, de gauche à droite dans l'ordre chronologique.
-- **Chaque case** dit à quoi sert ce jeu à cette étape. Les couleurs aident :
-  - **gris « Apprendre »** : le modèle s'entraîne sur ces données ;
-  - **rouge « Noter » / « Vérifier »** : ces données servent à mesurer, donc à décider ;
-  - **noir « Sous clé »** : on n'y touche pas ;
-  - **« — »** : pas utilisé à cette étape.
+**Ce qu'on voit**
+- En haut, les **trois jeux de données**, chacun avec sa couleur, qu'on retrouve ensuite dans les étapes :
 
-**Ce qu'on voit, case par case**
+  | Jeu | Taille | Qui l'a étiqueté | Rôle |
+  |---|---|---|---|
+  | Labels faibles (gris) | 3 372 offres | les règles, automatiquement | apprendre |
+  | Gold dev (rouge) | 300 offres | à la main | corriger les règles, choisir le modèle |
+  | Gold test (noir) | 230 offres | à la main | **sous clé** jusqu'à la toute fin |
 
-| | 1. Corriger les règles | 2. Comparer 6 modèles | 3. Ré-entraîner le SVM | 4. Mesurer le score final |
-|---|---|---|---|---|
-| **Labels faibles** (3 372, par les règles) | créés par les règles | apprendre | apprendre | — |
-| **Gold dev** (300, à la main) | vérifier → règles corrigées | noter → SVM choisi (0,852) | apprendre, poids × 3 | — |
-| **Gold test** (230, à la main) | sous clé | sous clé | sous clé | **noter → F1 macro 0,811** |
+- En dessous, les **trois étapes, dans l'ordre**. Pour chacune : sur quoi le modèle **apprend**, et sur quoi il est **noté**.
 
-Le message visuel : la ligne du gold test reste **noire (sous clé) jusqu'à la dernière colonne**. Elle n'a servi à aucune décision.
+  | Étape | Apprend sur | Noté sur | Résultat |
+  |---|---|---|---|
+  | 1. Comparer 6 modèles | labels faibles seuls | gold dev | SVM 0,852 > NB 0,823 → on garde le SVM |
+  | 2. Ré-entraîner le SVM | labels faibles + gold dev (× 3) | aucun : il a vu le dev | le modèle final, celui du site |
+  | 3. Mesure finale | rien : le modèle est figé | gold test | **F1 macro 0,811** |
 
 **À comprendre**
-- **Étape 1** : les règles étiquettent automatiquement les offres. On compare ces labels au gold dev, on regarde les erreurs et on corrige les règles : leur exactitude sur le dev passe de 70 % à 92 %.
-- **Étape 2, pourquoi sans le dev ?** Pour pouvoir **noter** les modèles sur le dev. Un modèle qui a vu une offre pendant l'entraînement ne peut pas être noté honnêtement dessus. Les 6 modèles sont comparés dans les mêmes conditions, et le meilleur sur le dev est choisi **automatiquement** par le code : le SVM (0,852, contre 0,823 pour Naive Bayes).
-- **Étape 3, pourquoi ajouter le dev ?** Le choix est fait, le dev n'a plus de rôle de mesure. Ce sont nos seuls labels vérifiés, alors on s'en sert pour apprendre, avec un **poids de 3** (une offre vérifiée compte comme 3 offres automatiques). C'est ce modèle qui classe les offres du site. On ne peut plus le noter sur le dev, puisqu'il l'a vu.
-- **Étape 4, pourquoi une seule fois ?** Le test n'a servi à **aucune décision**. C'est donc le seul score honnête, celui qu'on annonce : **0,811**.
-- **Détail à connaître** : le code calcule aussi les scores sur le test à l'étape 2, pour information (ce sont les barres grises de la diapo suivante). Mais le choix n'utilise que le dev, et la règle de choix était fixée avant.
+- **Avant l'étape 1**, le gold dev a déjà servi à **corriger les règles** : l'exactitude des règles sur le dev est passée de 70 % à 92 %.
+- **Étape 1, pourquoi sans le dev ?** Pour pouvoir **noter** les modèles sur le dev. Un modèle qui a vu une offre pendant l'entraînement ne peut pas être noté honnêtement dessus. Les 6 modèles sont comparés dans les mêmes conditions, et le meilleur sur le dev est choisi **automatiquement** par le code.
+- **Étape 2, pourquoi ajouter le dev ?** Le choix est fait, le dev n'a plus de rôle de mesure. Ce sont nos seuls labels vérifiés, alors on s'en sert pour apprendre, avec un **poids de 3** (une offre vérifiée compte comme 3 offres automatiques). Gain sur le test : SVM 0,776 → 0,811, CamemBERT 0,695 → 0,796.
+- **Étape 3, pourquoi une seule fois ?** Le test n'a servi à **aucune décision**. C'est donc le seul score honnête, celui qu'on annonce.
+- **La couleur noire du gold test n'apparaît qu'à l'étape 3** : c'est le message visuel de la diapo.
+- **Détail à connaître** : le code calcule aussi les scores sur le test à l'étape 1, pour information (ce sont les barres grises de la diapo suivante). Mais le choix n'utilise que le dev, et la règle de choix était fixée avant.
 
 **À dire (≈ 1 min)**
-> « Ce tableau montre dans quel ordre nous avons travaillé. Chaque ligne est un jeu de données, chaque colonne une étape. Étape 1 : les règles créent les labels faibles, et le gold dev, annoté à la main, sert à vérifier et corriger ces règles. Étape 2 : les 6 modèles apprennent sur les labels faibles et sont notés sur le gold dev ; le SVM est le meilleur, nous le gardons. Étape 3 : nous ré-entraînons le SVM en ajoutant les 300 offres du gold dev, nos seuls labels vérifiés ; c'est ce modèle qui classe le site. Étape 4 : seulement maintenant, nous sortons le gold test, et nous notons le SVM une seule fois : 0,811. À retenir : toutes les décisions sont prises sur le gold dev ; le gold test reste sous clé jusqu'à la fin. »
-
-Astuce à l'oral : montrez du doigt la ligne noire du gold test en disant « sous clé, sous clé, sous clé… et seulement à la fin, on le sort ».
+> « Voici dans quel ordre nous avons travaillé. Nous avons trois jeux de données : les labels faibles, automatiques, pour apprendre ; le gold dev, annoté à la main, pour corriger les règles et choisir le modèle ; et le gold test, annoté à la main, gardé sous clé jusqu'à la fin. Étape 1 : nous entraînons les 6 modèles sur les seuls labels faibles et nous les notons sur le gold dev. Le SVM est le meilleur, nous le gardons. Étape 2 : nous le ré-entraînons en ajoutant les 300 offres du gold dev, nos seuls labels vérifiés ; c'est ce modèle qui classe le site. Étape 3 : nous le notons une seule fois sur le gold test, qui n'a servi à aucune décision. Résultat : 0,811 de F1 macro. »
 
 **Questions possibles**
-- *Pourquoi ne pas avoir pris Naive Bayes, qui fait 0,812 sur le test ?* Le choix se fait à l'étape 2, sur le dev, où le SVM était devant (0,852 contre 0,823). Changer d'avis en voyant le test reviendrait à utiliser le test pour décider. De plus, avec 230 offres, la marge d'erreur est d'environ ± 0,05 : les deux sont équivalents.
-- *Quel est le score du modèle final sur le dev ?* On ne le donne pas : le modèle final a appris sur le dev, ce score n'aurait aucun sens.
-- *Et CamemBERT ?* Il suit les mêmes étapes, à part : 0,741 sur le dev à l'étape 2, puis 0,796 sur le test après ré-entraînement avec le gold dev.
+- *Pourquoi ne pas avoir pris Naive Bayes, qui fait 0,812 sur le test ?* Le choix se fait à l'étape 1, sur le dev, où le SVM était devant (0,852 contre 0,823). Changer d'avis en voyant le test reviendrait à utiliser le test pour décider. De plus, avec 230 offres, la marge d'erreur est d'environ ± 0,05 : les deux sont équivalents.
+- *Le score du dev du modèle final ?* On ne le donne pas : le modèle final a appris sur le dev, ce score n'aurait aucun sens.
+- *Et CamemBERT ?* Il suit les mêmes étapes, à part : 0,741 sur le dev à l'étape 1, puis 0,796 sur le test après ré-entraînement avec le gold dev.
 
 **Transition** : « Voici maintenant les résultats en détail. »
 
@@ -285,8 +283,8 @@ Astuce à l'oral : montrez du doigt la ligne noire du gold test en disant « sou
   - « Règles (référence) », en gris clair, est le score des règles elles-mêmes : c'est le point de comparaison.
 - **0,811** : F1 macro du SVM final ; **81,7 %** des offres sont bien classées (188 sur 230).
 - **0,695 → 0,796** : CamemBERT gagne 0,10 point quand on lui ajoute 300 labels humains.
-- **Note en petit** : « final » = étape 3 de la diapo 7 (labels faibles + gold dev) ; les autres barres = étape 2 (labels faibles seuls). Naive Bayes fait jeu égal sur le test.
-- **Attention, piège** : le 0,812 de Naive Bayes et le 0,811 du SVM final ne sont pas entraînés sur les mêmes données. À données égales (étape 2), Naive Bayes fait mieux que le SVM sur le test (0,812 contre 0,776). Si on vous le fait remarquer, reconnaissez-le franchement et donnez la réponse de la diapo 7 : le choix s'est fait sur le dev.
+- **Note en petit** : « final » = étape 2 de la diapo 7 (labels faibles + gold dev) ; les autres barres = étape 1 (labels faibles seuls). Naive Bayes fait jeu égal sur le test.
+- **Attention, piège** : le 0,812 de Naive Bayes et le 0,811 du SVM final ne sont pas entraînés sur les mêmes données. À données égales (étape 1), Naive Bayes fait mieux que le SVM sur le test (0,812 contre 0,776). Si on vous le fait remarquer, reconnaissez-le franchement et donnez la réponse de la diapo 7 : le choix s'est fait sur le dev.
 
 **À comprendre**
 - **Le modèle bat les règles qui l'ont entraîné** (0,811 contre 0,768). C'est possible parce que :
@@ -302,7 +300,7 @@ Astuce à l'oral : montrez du doigt la ligne noire du gold test en disant « sou
 - **Naive Bayes à 0,812** : on a choisi le modèle sur le dev, où le SVM était nettement devant (0,852 contre 0,823). Changer de choix après avoir vu le test serait de la triche. L'écart de 0,001 est négligeable devant la marge d'erreur (± 0,05 avec 230 offres).
 
 **À dire (≈ 1 min)**
-> « Voici les scores sur le gold test. En rouge, notre SVM final, celui de l'étape 3 : 0,811 de F1 macro, soit 81,7 % des offres bien classées. Il fait mieux que les règles qui ont produit ses propres labels, car il lit aussi la description. Les modèles linéaires dominent ; les arbres sur-apprennent le bruit des labels. CamemBERT passe de 0,695 à 0,796 quand on lui ajoute les 300 labels humains : la qualité des labels compte plus que le modèle. Naive Bayes fait jeu égal sur le test, mais, comme on l'a vu, le choix s'est fait sur le dev. »
+> « Voici les scores sur le gold test. En rouge, notre SVM final, celui de l'étape 2 : 0,811 de F1 macro, soit 81,7 % des offres bien classées. Il fait mieux que les règles qui ont produit ses propres labels, car il lit aussi la description. Les modèles linéaires dominent ; les arbres sur-apprennent le bruit des labels. CamemBERT passe de 0,695 à 0,796 quand on lui ajoute les 300 labels humains : la qualité des labels compte plus que le modèle. Naive Bayes fait jeu égal sur le test, mais, comme on l'a vu, le choix s'est fait sur le dev. »
 
 **Questions possibles**
 - *Pourquoi ne pas avoir pris Naive Bayes, alors ?* Voir ci-dessus : le choix se fait sur le dev. Choisir d'après le test, c'est utiliser le test pour décider, et le score ne serait plus honnête.
